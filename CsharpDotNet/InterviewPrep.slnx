@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CSharpConcepts.LanguageAndRuntime/CSharpConcepts.LanguageAndRuntime.csproj" />
+    <Project Path="src/CSharpConcepts.RealTime.GrpcAndSignalR/CSharpConcepts.RealTime.GrpcAndSignalR.csproj" />
+    <Project Path="src/CSharpConcepts.WebApi/CSharpConcepts.WebApi.csproj" />
+    <Project Path="src/SystemDesign.ECommerceOrders/SystemDesign.ECommerceOrders.csproj" />
+    <Project Path="src/SystemDesign.UrlShortener/SystemDesign.UrlShortener.csproj" />
+  </Folder>
+</Solution>

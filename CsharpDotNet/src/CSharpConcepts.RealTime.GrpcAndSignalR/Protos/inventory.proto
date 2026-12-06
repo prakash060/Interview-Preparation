@@ -1,0 +1,64 @@
+// =====================================================================================
+// REAL-TIME SCENARIO: Internal inventory service used by checkout, warehouses and the
+// storefront. gRPC is chosen for service-to-service calls because of its compact binary
+// Protobuf payloads, HTTP/2 multiplexing, strongly typed generated clients and streaming.
+//
+// All four gRPC call types are demonstrated:
+//   unary              GetStockLevel      - checkout asks "how many LAP-1001 in BLR?"
+//   server streaming   WatchStockLevels   - storefront watches live stock for product pages
+//   client streaming   ReserveStock       - checkout streams all order lines, gets one summary
+//   bidirectional      SyncWarehouse      - warehouse scanner streams adjustments, receives
+//                                           updated levels back on the same call
+//
+// Versioning rule of Protobuf: never reuse or renumber field tags; add new fields with new
+// numbers; mark removed ones as `reserved`. The package name carries the major version (v1).
+// =====================================================================================
+
+syntax = "proto3";
+
+option csharp_namespace = "CSharpConcepts.RealTime.GrpcAndSignalR.Inventory";
+
+package inventory.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service InventoryService {
+  rpc GetStockLevel (StockLevelRequest) returns (StockLevelReply);
+  rpc WatchStockLevels (WatchStockRequest) returns (stream StockLevelReply);
+  rpc ReserveStock (stream ReserveStockRequest) returns (ReserveStockSummary);
+  rpc SyncWarehouse (stream StockAdjustment) returns (stream StockLevelReply);
+}
+
+message StockLevelRequest {
+  string sku = 1;
+}
+
+message StockLevelReply {
+  string sku = 1;
+  string warehouse_code = 2;
+  int32 available = 3;
+  int32 reserved = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+message WatchStockRequest {
+  repeated string skus = 1;
+}
+
+message ReserveStockRequest {
+  string order_id = 1;
+  string sku = 2;
+  int32 quantity = 3;
+}
+
+message ReserveStockSummary {
+  int32 lines_reserved = 1;
+  int32 lines_rejected = 2;
+  repeated string rejected_skus = 3;
+}
+
+message StockAdjustment {
+  string sku = 1;
+  int32 delta = 2;
+  string reason = 3;
+}

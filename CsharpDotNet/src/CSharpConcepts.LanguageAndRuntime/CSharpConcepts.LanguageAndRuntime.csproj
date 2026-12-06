@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CSharpConcepts.LanguageAndRuntime</RootNamespace>
+
+    <!--
+      DLL Hell & Assembly Versioning demo (see 08_DllHellAndAssemblyVersioning):
+      - AssemblyVersion      : identity used by the runtime binder. Change it ONLY on breaking changes.
+      - FileVersion          : Win32 file version shown in Explorer; bump on every build.
+      - InformationalVersion : human-facing/SemVer version (+ commit hash), what you print in "About".
+    -->
+    <AssemblyVersion>2.1.0.0</AssemblyVersion>
+    <FileVersion>2.1.5.0</FileVersion>
+    <InformationalVersion>2.1.5-interview+local</InformationalVersion>
+
+    <!--
+      Garbage Collector modes (see 05_GarbageCollection):
+      ServerGarbageCollection  : one heap + one GC thread per core (throughput, ASP.NET Core default).
+      ConcurrentGarbageCollection : background gen2 collections (responsiveness).
+      Switch these values and re-run the GC demo to see GCSettings change.
+    -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+  </ItemGroup>
+
+</Project>

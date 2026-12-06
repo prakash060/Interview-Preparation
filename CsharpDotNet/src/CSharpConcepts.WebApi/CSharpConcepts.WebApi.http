@@ -1,0 +1,135 @@
+# Requests for CSharpConcepts.WebApi (run: dotnet run --launch-profile http)
+# Demo credentials are in appsettings.Development.json.
+@host = http://localhost:5122
+
+### ---------- 02 Authentication ----------
+# @name login
+POST {{host}}/auth/token
+Content-Type: application/json
+
+{ "email": "admin@shop.example", "password": "Admin#Demo2026" }
+
+###
+@accessToken = {{login.response.body.$.accessToken}}
+@refreshToken = {{login.response.body.$.refreshToken}}
+
+GET {{host}}/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Rotate the refresh token (calling it twice with the same token revokes the family)
+POST {{host}}/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{refreshToken}}" }
+
+### Admin-only policy
+GET {{host}}/auth/admin-only
+Authorization: Bearer {{accessToken}}
+
+### Basic auth (legacy warehouse partner)
+POST {{host}}/api/partners/stock-levels
+Authorization: Basic warehouse-blr Warehouse#Demo2026
+Content-Type: application/json
+
+{ "sku": "LAP-1001", "quantity": 40 }
+
+### B2B / B2C need real Entra tokens -> 401 without one
+GET {{host}}/api/b2b/orders
+
+### OIDC web login (501 until Authentication:Oidc is configured)
+GET {{host}}/account/login
+
+### ---------- 06 Custom middleware ----------
+GET {{host}}/api/tenant-required/dashboard
+X-Tenant-Id: tenant-acme
+X-Correlation-Id: support-ticket-4711
+
+###
+GET {{host}}/api/middleware/slow?delayMs=800
+
+### ---------- 07 Exception handling ----------
+GET {{host}}/api/errors/not-found
+###
+GET {{host}}/api/errors/business-rule
+###
+GET {{host}}/api/errors/conflict
+###
+GET {{host}}/api/errors/unhandled
+
+### ---------- 10 Minimal APIs, controllers, versioning ----------
+GET {{host}}/api/v1/products
+###
+GET {{host}}/api/v2/products?category=electronics&page=1&pageSize=2
+###
+GET {{host}}/api/v2/products/LAP-1001
+###
+POST {{host}}/api/v2/products
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "sku": "TOY-5001", "name": "Robot Kit", "category": "toys", "price": 2499, "stockQuantity": 10 }
+
+### Controller (v2) - place an order (admin user also satisfies the Customer policy)
+POST {{host}}/api/v2/orders
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "lines": [ { "sku": "BOK-3001", "quantity": 2 } ] }
+
+### ---------- 11 Caching ----------
+GET {{host}}/api/caching/memory/products/LAP-1001
+###
+GET {{host}}/api/caching/hybrid/categories/books
+###
+GET {{host}}/api/caching/output/catalog?category=home
+###
+GET {{host}}/api/caching/http/products/BOK-3001
+###
+PUT {{host}}/api/caching/products/BOK-3002/price?newPrice=1999
+Authorization: Bearer {{accessToken}}
+###
+POST {{host}}/api/caching/carts/cart-1/items
+X-Tenant-Id: tenant-acme
+Content-Type: application/json
+
+{ "sku": "BOK-3001", "quantity": 1 }
+
+### ---------- 12 Resilience (Polly) ----------
+GET {{host}}/api/resilience/shipping-quote?pincode=560001&failureRate=0.5
+###
+GET {{host}}/api/resilience/shipping-quote?pincode=560001&failureRate=1
+###
+GET {{host}}/api/resilience/shipping-quote?pincode=560001&delayMs=1500
+
+### ---------- 13 Logging, telemetry, health ----------
+GET {{host}}/health
+###
+GET {{host}}/health/ready
+###
+POST {{host}}/api/observability/checkout
+X-Tenant-Id: tenant-acme
+Content-Type: application/json
+
+{ "itemCount": 2, "paymentMethod": "upi" }
+
+### ---------- 14 Performance ----------
+GET {{host}}/api/performance/orders?pageSize=100
+Accept-Encoding: br
+###
+GET {{host}}/api/performance/orders/export-stream
+
+### ---------- 15 Rate limiting (send repeatedly to see 429) ----------
+GET {{host}}/api/rate-limiting/tenant-quota
+X-Tenant-Id: tenant-globex
+###
+GET {{host}}/api/rate-limiting/search?q=laptop
+###
+GET {{host}}/api/rate-limiting/reports/sales-export
+
+### ---------- 16 Security ----------
+POST {{host}}/api/security/payment-links
+Content-Type: application/json
+
+{ "orderId": "ORD-1001", "amount": 2598 }
+###
+GET {{host}}/api/security/headers

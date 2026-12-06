@@ -1,0 +1,47 @@
+# Requests for SystemDesign.UrlShortener (run: dotnet run --launch-profile http)
+@host = http://localhost:5180
+
+# @name shorten
+POST {{host}}/api/urls
+Content-Type: application/json
+
+{ "longUrl": "https://learn.microsoft.com/dotnet/csharp/" }
+
+###
+@code = {{shorten.response.body.$.code}}
+
+# Redirect (302) - your client may follow it automatically
+GET {{host}}/{{code}}
+Referer: https://twitter.com/some/post
+
+### Same URL again -> existing code is reused (200, reused=true)
+POST {{host}}/api/urls
+Content-Type: application/json
+
+{ "longUrl": "https://learn.microsoft.com/dotnet/csharp/" }
+
+### Custom alias with expiry
+POST {{host}}/api/urls
+Content-Type: application/json
+
+{ "longUrl": "https://shop.example/sale", "customAlias": "diwali-sale", "expiresInDays": 7 }
+
+### Alias already taken -> 409
+POST {{host}}/api/urls
+Content-Type: application/json
+
+{ "longUrl": "https://other.example", "customAlias": "diwali-sale" }
+
+### Blocked destination / invalid scheme -> 400
+POST {{host}}/api/urls
+Content-Type: application/json
+
+{ "longUrl": "https://malware.example/x" }
+
+### Metadata and analytics (analytics are aggregated asynchronously, ~0.5 s)
+GET {{host}}/api/urls/{{code}}
+###
+GET {{host}}/api/urls/{{code}}/stats
+
+### Delete
+DELETE {{host}}/api/urls/{{code}}

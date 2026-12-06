@@ -1,0 +1,33 @@
+Implement all with the real time examples. The real time scenario or problem statements can be added at the top of each class/method as needed with the commented lines.
+1. C# Fundamentals: 
+ -struct, class, interface, const, read-only, static, ref, out
+ -Abstract class and interface with implementations
+ -const vs readonly vs static.
+- Access Specifiers (Modifiers).
+-async/await and concurrency
+-Modern C# language features
+
+2. Authentication in ASP.NET Core
+   -Basic authentication handler 
+   -JWT Bearer configuration 
+   -Issuing your own JWT (when you are the identity provider)
+   -OIDC login for a web app (cookie + OIDC)
+   -B2B and B2C Authentication with APIs
+
+3.SOLID Principles - Explain each one with example and implement the samples
+4.Stack and Heap
+5.Garbage Collector (GC) End to End - Generations, GC modes, Unmanaged resources: IDisposable and finalizers, Common memory leaks even with GC
+6.Custom Middleware
+7.Exception Handling Best Practices
+8.DLL Hell and Assembly Versioning.
+9.System Design Questions
+  Q1. Design a URL shortener (like bit.ly)
+  Q2. Design an e-commerce order system 
+
+10.-Minimal APIs, Controllers and API versioning
+11.Caching techniques
+12.Resilience (Polly)
+13.Logging, telemetry and health checks
+14.Performance tuning
+15.API design: rate limiting, gRPC, SignalR
+16.Security essentials

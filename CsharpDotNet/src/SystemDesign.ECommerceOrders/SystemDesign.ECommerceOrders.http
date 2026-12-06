@@ -1,0 +1,42 @@
+# Requests for SystemDesign.ECommerceOrders (run: dotnet run --launch-profile http)
+# Change the Idempotency-Key value for each NEW logical order.
+@host = http://localhost:5190
+
+# @name placeOrder
+POST {{host}}/api/orders
+Content-Type: application/json
+Idempotency-Key: 7d1f3c52-0001
+
+{ "customerId": "CUST-1", "lines": [ { "sku": "BOK-3001", "quantity": 2 }, { "sku": "LAP-1001", "quantity": 1 } ], "paymentMethod": "upi" }
+
+### Retry with the SAME key and body -> replayed response, no duplicate order
+POST {{host}}/api/orders
+Content-Type: application/json
+Idempotency-Key: 7d1f3c52-0001
+
+{ "customerId": "CUST-1", "lines": [ { "sku": "BOK-3001", "quantity": 2 }, { "sku": "LAP-1001", "quantity": 1 } ], "paymentMethod": "upi" }
+
+### Order status + history timeline (saga completes within ~1 s)
+GET {{host}}/api/orders/{{placeOrder.response.body.$.orderId}}
+
+### Payment failure -> compensation (inventory released, order cancelled)
+POST {{host}}/api/orders
+Content-Type: application/json
+Idempotency-Key: 7d1f3c52-0002
+
+{ "customerId": "CUST-2", "lines": [ { "sku": "LAP-1001", "quantity": 2 } ], "paymentMethod": "card-declined" }
+
+### Insufficient stock -> order cancelled, nothing reserved
+POST {{host}}/api/orders
+Content-Type: application/json
+Idempotency-Key: 7d1f3c52-0003
+
+{ "customerId": "CUST-3", "lines": [ { "sku": "LAP-1001", "quantity": 50 } ], "paymentMethod": "upi" }
+
+### Cancel (409 once shipped)
+POST {{host}}/api/orders/{{placeOrder.response.body.$.orderId}}/cancel
+
+### Inventory and saga/outbox diagnostics
+GET {{host}}/api/inventory
+###
+GET {{host}}/api/diagnostics
